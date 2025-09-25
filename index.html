@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò chơi Bảng cửu Chương</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap');
+        body {
+            font-family: "Quicksand", sans-serif;
+            background: linear-gradient(to bottom right, #a7f3d0, #67e8f9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            border: 4px solid #f9fafb;
+        }
+        .quiz-card {
+            background-color: #e0f2fe;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0c4a6e;
+            margin-bottom: 1.5rem;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+        .option-button {
+            background-color: #fce7f3;
+            color: #4c1d95;
+            padding: 1.25rem;
+            border-radius: 1.5rem;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            border: 3px solid #f9a8d4;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .option-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.15);
+        }
+        .option-button.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            animation: bounceIn 0.5s ease;
+        }
+        .option-button.wrong {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            animation: shake 0.5s ease;
+        }
+        .feedback {
+            margin-top: 1.5rem;
+            font-size: 1.125rem;
+            min-height: 2rem;
+            font-weight: bold;
+        }
+        .next-button {
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+            color: #fff;
+            padding: 1rem 2rem;
+            border-radius: 1.5rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .next-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.15);
+        }
+        .hidden {
+            display: none;
+        }
+        .loading {
+            font-style: italic;
+            color: #6b7280;
+        }
+        .status-bar {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: #4b5563;
+        }
+        .summary-card {
+            background-color: #e0f2fe;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+            text-align: left;
+        }
+        .summary-heading {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0c4a6e;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .summary-item {
+            margin-bottom: 0.75rem;
+        }
+        .wrong-answer {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        .correct-answer {
+            color: #22c55e;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .action-button {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .play-again-button {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: #fff;
+        }
+        .play-again-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.15);
+        }
+        .back-button {
+            background-color: #d1d5db;
+            color: #4b5563;
+        }
+        .back-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.15);
+        }
+        .game-selection-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .game-button {
+            background: linear-gradient(to bottom right, #fca5a5, #f87171);
+            color: #fff;
+            padding: 1.5rem 1rem;
+            border-radius: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+        .game-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.2);
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            80% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-3xl font-bold mb-6 text-gray-800">Trò Chơi Bảng Cửu Chương</h1>
+        
+        <!-- Game Selection Section -->
+        <div id="game-selection-section">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Hãy chọn một game để bắt đầu</h2>
+            <div class="game-selection-grid">
+                <button class="game-button bg-red-400 hover:bg-red-500" data-game="1">Game 1</button>
+                <button class="game-button bg-orange-400 hover:bg-orange-500" data-game="2">Game 2</button>
+                <button class="game-button bg-yellow-400 hover:bg-yellow-500" data-game="3">Game 3</button>
+                <button class="game-button bg-green-400 hover:bg-green-500" data-game="4">Game 4</button>
+                <button class="game-button bg-blue-400 hover:bg-blue-500" data-game="5">Game 5</button>
+            </div>
+        </div>
+
+        <!-- Game Section -->
+        <div id="quiz-section" class="hidden">
+            <div id="loading-message" class="loading">Đang tải âm thanh...</div>
+            <div id="quiz-content" class="hidden">
+                <div id="status-bar" class="status-bar"></div>
+                <div class="quiz-card">
+                    <p id="question-text" class="question-text"></p>
+                    <div id="options-grid" class="options-grid"></div>
+                    <div id="feedback-text" class="feedback"></div>
+                    <button id="next-button" class="next-button hidden">Câu hỏi tiếp theo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Summary Section -->
+        <div id="summary-section" class="hidden">
+            <div class="summary-card">
+                <h2 class="summary-heading">Kết Quả Bài Kiểm Tra</h2>
+                <div id="summary-results"></div>
+                <div class="summary-item mt-4">
+                    <p class="text-gray-700 font-bold">Tổng số câu trả lời đúng: <span id="correct-count" class="correct-answer"></span></p>
+                    <p class="text-gray-700 font-bold">Tổng số câu trả lời sai: <span id="wrong-count" class="wrong-answer"></span></p>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="play-again-button" class="action-button play-again-button">Chơi Lại Game Này</button>
+                <button id="back-to-menu-button" class="action-button back-button">Chọn Game Khác</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API key for the generative model.
+        const apiKey = "";
+        const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        
+        // Arrays for random audio feedback
+        const correctFeedback = [
+            { text: "Tuyệt vời! Bạn quá giỏi!", voice: "Puck" },
+            { text: "Quá siêu! Cứ thế nhé!", voice: "Puck" },
+            { text: "Mãi đỉnh! Tiếp tục nào!", voice: "Puck" },
+            { text: "Không còn gì để khen!", voice: "Puck" },
+            { text: "Cứ tưởng bạn không biết! Không ngờ bạn giỏi không tưởng!", voice: "Puck" }
+        ];
+        const wrongFeedback = [
+            { text: "Chưa đúng! Bạn cố lên!", voice: "Kore" },
+            { text: "Ồ, không may rồi!", voice: "Kore" },
+            { text: "Thật tệ! Lần sau cẩn thận!", voice: "Kore" },
+            { text: "Oh! Sao mình lại làm vậy!", voice: "Kore" }
+        ];
+
+        let allQuestions = [];
+        let shuffledQuestions = [];
+        let currentQuestionIndex = 0;
+        let correctAnswersCount = 0;
+        let wrongAnswersList = [];
+        let audioCorrectList = [];
+        let audioWrongList = [];
+        let isAnswered = false;
+
+        const quizSectionEl = document.getElementById('quiz-section');
+        const summarySectionEl = document.getElementById('summary-section');
+        const gameSelectionSectionEl = document.getElementById('game-selection-section');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsGridEl = document.getElementById('options-grid');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const nextButtonEl = document.getElementById('next-button');
+        const loadingMessageEl = document.getElementById('loading-message');
+        const quizContentEl = document.getElementById('quiz-content');
+        const statusBarEl = document.getElementById('status-bar');
+        const summaryResultsEl = document.getElementById('summary-results');
+        const correctCountEl = document.getElementById('correct-count');
+        const wrongCountEl = document.getElementById('wrong-count');
+        const playAgainButtonEl = document.getElementById('play-again-button');
+        const backToMenuButtonEl = document.getElementById('back-to-menu-button');
+        const gameButtons = document.querySelectorAll('.game-button');
+
+        // Helper function to shuffle an array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Helper function to get a random element from an array
+        function getRandomElement(arr) {
+            const randomIndex = Math.floor(Math.random() * arr.length);
+            return arr[randomIndex];
+        }
+
+        // Generates the full set of 90 multiplication questions
+        function generateAllMultiplicationQuestions() {
+            if (allQuestions.length === 90) return;
+            allQuestions = [];
+            const allFacts = [];
+            for (let i = 2; i <= 10; i++) {
+                for (let j = 1; j <= 10; j++) {
+                    allFacts.push({ num1: i, num2: j, product: i * j });
+                }
+            }
+            
+            shuffleArray(allFacts);
+
+            for (const fact of allFacts) {
+                const questionText = `Kết quả của phép tính ${fact.num1} x ${fact.num2} là bao nhiêu?`;
+                const correctAnswer = String(fact.product);
+                
+                let options = new Set([correctAnswer]);
+                while (options.size < 4) {
+                    const deviation = Math.floor(Math.random() * 5) - 2;
+                    let incorrectAnswer = fact.product + deviation;
+                    if (incorrectAnswer > 0 && String(incorrectAnswer) !== correctAnswer) {
+                        options.add(String(incorrectAnswer));
+                    }
+                }
+
+                allQuestions.push({
+                    question: questionText,
+                    options: shuffleArray(Array.from(options)),
+                    correctAnswer: correctAnswer
+                });
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const pcmData = pcm16.buffer;
+            const dataLength = pcmData.byteLength;
+            const buffer = new ArrayBuffer(44 + dataLength);
+            const view = new DataView(buffer);
+            let offset = 0;
+            view.setUint32(offset, 0x52494646, false); offset += 4;
+            view.setUint32(offset, 36 + dataLength, true); offset += 4;
+            view.setUint32(offset, 0x57415645, false); offset += 4;
+            view.setUint32(offset, 0x666d7420, false); offset += 4;
+            view.setUint32(offset, 16, true); offset += 4;
+            view.setUint16(offset, 1, true); offset += 2;
+            view.setUint16(offset, 1, true); offset += 2;
+            view.setUint32(offset, sampleRate, true); offset += 4;
+            view.setUint32(offset, sampleRate * 2, true); offset += 4;
+            view.setUint16(offset, 2, true); offset += 2;
+            view.setUint16(offset, 16, true); offset += 2;
+            view.setUint32(offset, 0x64617461, false); offset += 4;
+            view.setUint32(offset, dataLength, true); offset += 4;
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(offset, pcm16[i], true);
+                offset += 2;
+            }
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        async function fetchAudio(text, voiceName) {
+            const maxRetries = 3;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const payload = {
+                        contents: [{ parts: [{ text: text }] }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: {
+                                voiceConfig: {
+                                    prebuiltVoiceConfig: { voiceName: voiceName }
+                                }
+                            }
+                        },
+                        model: "gemini-2.5-flash-preview-tts"
+                    };
+
+                    const response = await fetch(ttsUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API returned status ${response.status}: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType;
+
+                    if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                        const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 16000;
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmData);
+                        const wavBlob = pcmToWav(pcm16, sampleRate);
+                        const audioUrl = URL.createObjectURL(wavBlob);
+                        return new Audio(audioUrl);
+                    }
+                } catch (error) {
+                    console.error(`Attempt ${attempt + 1} failed to fetch TTS audio:`, error);
+                    if (attempt < maxRetries - 1) {
+                        const delay = Math.pow(2, attempt) * 1000;
+                        await new Promise(res => setTimeout(res, delay));
+                    }
+                }
+            }
+            return null; // Return null if all retries fail
+        }
+
+        // Load all audio files for correct and wrong answers at the start
+        async function loadAudio() {
+            loadingMessageEl.textContent = "Đang tải âm thanh...";
+            try {
+                const correctAudioPromises = correctFeedback.map(item => fetchAudio(item.text, item.voice).then(audio => {
+                    item.audio = audio;
+                    return item;
+                }));
+                const wrongAudioPromises = wrongFeedback.map(item => fetchAudio(item.text, item.voice).then(audio => {
+                    item.audio = audio;
+                    return item;
+                }));
+                
+                audioCorrectList = await Promise.all(correctAudioPromises);
+                audioWrongList = await Promise.all(wrongAudioPromises);
+                
+                loadingMessageEl.classList.add('hidden');
+                quizContentEl.classList.remove('hidden');
+            } catch (error) {
+                console.error("Lỗi khi tải âm thanh:", error);
+                loadingMessageEl.textContent = "Không thể tải âm thanh. Vui lòng thử lại sau.";
+            }
+        }
+
+        // Show the game selection screen
+        function showGameSelection() {
+            gameSelectionSectionEl.classList.remove('hidden');
+            quizSectionEl.classList.add('hidden');
+            summarySectionEl.classList.add('hidden');
+        }
+
+        // Start a new game with 18 random questions
+        function startGame() {
+            currentQuestionIndex = 0;
+            correctAnswersCount = 0;
+            wrongAnswersList = [];
+            generateAllMultiplicationQuestions();
+            shuffledQuestions = shuffleArray([...allQuestions]).slice(0, 18);
+            
+            gameSelectionSectionEl.classList.add('hidden');
+            quizSectionEl.classList.remove('hidden');
+            summarySectionEl.classList.add('hidden');
+            
+            renderQuestion();
+        }
+
+        // Render the current question and options
+        function renderQuestion() {
+            isAnswered = false;
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            statusBarEl.textContent = `Câu hỏi ${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+            questionTextEl.textContent = currentQuestion.question;
+            optionsGridEl.innerHTML = '';
+            feedbackTextEl.textContent = '';
+            nextButtonEl.classList.add('hidden');
+
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button');
+                button.addEventListener('click', () => handleAnswer(option, button));
+                optionsGridEl.appendChild(button);
+            });
+        }
+
+        // Handle user's answer
+        function handleAnswer(selectedOption, button) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.correctAnswer;
+            
+            const allButtons = document.querySelectorAll('.option-button');
+            allButtons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                correctAnswersCount++;
+                const randomItem = getRandomElement(audioCorrectList);
+                feedbackTextEl.textContent = randomItem.text;
+                if (randomItem.audio) {
+                    randomItem.audio.play();
+                }
+            } else {
+                button.classList.add('wrong');
+                wrongAnswersList.push({
+                    question: currentQuestion.question,
+                    yourAnswer: selectedOption,
+                    correctAnswer: currentQuestion.correctAnswer
+                });
+                const randomItem = getRandomElement(audioWrongList);
+                feedbackTextEl.textContent = randomItem.text;
+                const correctButton = Array.from(allButtons).find(btn => btn.textContent === currentQuestion.correctAnswer);
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+                if (randomItem.audio) {
+                    randomItem.audio.play();
+                }
+            }
+
+            nextButtonEl.classList.remove('hidden');
+            nextButtonEl.addEventListener('click', handleNextQuestion, { once: true });
+        }
+
+        // Handle going to the next question
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                renderQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        // End the quiz and show summary
+        function endGame() {
+            quizSectionEl.classList.add('hidden');
+            summarySectionEl.classList.remove('hidden');
+            
+            correctCountEl.textContent = correctAnswersCount;
+            wrongCountEl.textContent = wrongAnswersList.length;
+            
+            summaryResultsEl.innerHTML = ``;
+            wrongAnswersList.forEach((item, index) => {
+                const summaryItem = document.createElement('div');
+                summaryItem.classList.add('summary-item');
+                summaryItem.innerHTML = `
+                    <p class="font-bold text-gray-800">Câu ${index + 1}: ${item.question}</p>
+                    <p>Đáp án của bạn: <span class="wrong-answer">${item.yourAnswer}</span></p>
+                    <p>Đáp án đúng: <span class="correct-answer">${item.correctAnswer}</span></p>
+                `;
+                summaryResultsEl.appendChild(summaryItem);
+            });
+            
+            playAgainButtonEl.addEventListener('click', startGame, { once: true });
+            backToMenuButtonEl.addEventListener('click', showGameSelection, { once: true });
+        }
+
+        // Event listeners for game selection buttons
+        gameButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                startGame();
+            });
+        });
+
+        // Start the application by loading audio and showing the selection screen
+        window.onload = () => {
+            loadAudio().then(() => {
+                showGameSelection();
+            });
+        };
+    </script>
+</body>
+</html>
